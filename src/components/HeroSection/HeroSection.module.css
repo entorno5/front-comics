@@ -1,0 +1,137 @@
+.hero {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 3rem;
+  align-items: center;
+  padding: 5rem 2.5rem 4rem;
+  max-width: 1100px;
+  margin: 0 auto;
+  width: 100%;
+}
+
+.content {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.tag {
+  display: inline-flex;
+  align-items: center;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--red);
+  background: var(--red-light);
+  border: 1px solid #FECACA;
+  padding: 0.3rem 0.8rem;
+  border-radius: 20px;
+  width: fit-content;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+}
+
+.headline {
+  font-size: clamp(2.4rem, 4.5vw, 3.4rem);
+  font-weight: 900;
+  line-height: 1.1;
+  letter-spacing: -1.5px;
+  margin: 0;
+  color: var(--text);
+}
+
+.accent { color: var(--red); }
+
+.sub {
+  font-size: 1.05rem;
+  color: var(--muted);
+  line-height: 1.65;
+  margin: 0;
+  max-width: 440px;
+}
+
+.actions {
+  display: flex;
+  gap: 0.85rem;
+  flex-wrap: wrap;
+}
+
+.btnPrimary {
+  background: var(--red);
+  color: #fff;
+  font-size: 0.9rem;
+  font-weight: 700;
+  padding: 0.75rem 1.6rem;
+  border: none;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: background 0.2s, box-shadow 0.2s;
+  font-family: inherit;
+}
+
+.btnPrimary:hover {
+  background: var(--red-dark);
+  box-shadow: var(--shadow-red);
+}
+
+.btnGhost {
+  background: transparent;
+  color: var(--text);
+  font-size: 0.9rem;
+  font-weight: 600;
+  padding: 0.75rem 1.6rem;
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  font-family: inherit;
+  transition: border-color 0.2s, background 0.2s;
+}
+
+.btnGhost:hover {
+  border-color: var(--text);
+  background: var(--surface);
+}
+
+/* ── Visual placeholder ── */
+.visual {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.visualInner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  width: 220px;
+  height: 220px;
+  background: var(--red-light);
+  border: 2px solid #FECACA;
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-red);
+}
+
+.visualEmoji {
+  font-size: 3.5rem;
+  line-height: 1;
+}
+
+.visualLabel {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--red);
+}
+
+/* ── Responsive ── */
+@media (max-width: 768px) {
+  .hero {
+    grid-template-columns: 1fr;
+    padding: 3rem 1.25rem 2rem;
+    text-align: center;
+  }
+  .sub { max-width: 100%; }
+  .actions { justify-content: center; }
+  .visual { order: -1; }
+  .visualInner { width: 160px; height: 160px; }
+}

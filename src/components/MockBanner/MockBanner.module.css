@@ -1,0 +1,51 @@
+/* ── Floating pill — bottom-right ── */
+.badge {
+  position: fixed;
+  bottom: 1.5rem;
+  right: 1.5rem;
+  z-index: 100;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.45rem 0.9rem 0.45rem 0.6rem;
+  background: var(--white);
+  border: 1.5px solid var(--red);
+  border-radius: 999px;
+  box-shadow: var(--shadow-md);
+  font-family: inherit;
+  font-size: 0.78rem;
+  line-height: 1;
+  user-select: none;
+}
+
+/* Pulsing red dot */
+.dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--red);
+  flex-shrink: 0;
+  animation: pulse 2s ease-in-out infinite;
+}
+
+.label {
+  font-size: 0.65rem;
+  font-weight: 800;
+  letter-spacing: 1.2px;
+  color: var(--red);
+  text-transform: uppercase;
+}
+
+.text {
+  color: var(--muted);
+  font-weight: 500;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50%       { opacity: 0.4; transform: scale(0.75); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dot { animation: none; }
+}

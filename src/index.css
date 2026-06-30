@@ -1,0 +1,51 @@
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+:root {
+  font-family: Inter, system-ui, Avenir, Helvetica, Arial, sans-serif;
+  line-height: 1.5;
+  font-weight: 400;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+
+  /* ── Design tokens ── */
+  --red:        #DC2626;
+  --red-light:  #FEF2F2;
+  --red-dark:   #B91C1C;
+  --bg:         #FFFFFF;
+  --white:      #FFFFFF;
+  --surface:    #F9FAFB;
+  --border:     #E5E7EB;
+  --text:       #111827;
+  --muted:      #6B7280;
+  --radius-sm:  8px;
+  --radius-md:  16px;
+  --radius-lg:  24px;
+  --shadow-sm:  0 1px 3px rgba(0,0,0,.08), 0 1px 2px rgba(0,0,0,.05);
+  --shadow-md:  0 4px 20px rgba(0,0,0,.10);
+  --shadow-red: 0 4px 20px rgba(220,38,38,.20);
+}
+
+[data-theme="dark"] {
+  --red-light:  #450A0A;
+  --red-dark:   #EF4444;
+  --bg:         #0F172A;
+  --white:      #1E293B;
+  --surface:    #1E293B;
+  --border:     #334155;
+  --text:       #F8FAFC;
+  --muted:      #94A3B8;
+  --shadow-sm:  0 1px 3px rgba(0,0,0,.3), 0 1px 2px rgba(0,0,0,.2);
+  --shadow-md:  0 4px 20px rgba(0,0,0,.4);
+  --shadow-red: 0 4px 20px rgba(220,38,38,.30);
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  transition: background 0.2s ease, color 0.2s ease;
+}
