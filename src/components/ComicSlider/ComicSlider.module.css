@@ -62,6 +62,13 @@
   transition: transform 0.3s ease;
 }
 
+/* Slider: cada card tiene ancho fijo para el desplazamiento por scroll */
+.track > * {
+  min-width: 240px;
+  max-width: 240px;
+  flex-shrink: 0;
+}
+
 /* ── RESPONSIVE ── */
 @media (max-width: 700px) {
   .section {

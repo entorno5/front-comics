@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import styles from './HeroSection.module.css';
 
 function HeroSection({ comicLabel }) {
@@ -18,7 +19,7 @@ function HeroSection({ comicLabel }) {
           Conectado a una API Spring Boot con MongoDB.
         </p>
         <div className={styles.actions}>
-          <button className={styles.btnPrimary}>Ver catálogo</button>
+          <Link to="/catalog" className={styles.btnPrimary}>Ver catálogo</Link>
           <button className={styles.btnGhost} onClick={handleHowItWorks}>Cómo funciona ↓</button>
         </div>
       </div>

@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, waitFor } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
 import Home from '../../pages/Home';
 
 const MOCK_COMICS = [
@@ -23,6 +24,8 @@ function mockFetchError() {
   });
 }
 
+const withRouter = (ui) => <MemoryRouter initialEntries={['/']}>{ui}</MemoryRouter>;
+
 describe('Home', () => {
   beforeEach(() => {
     vi.restoreAllMocks();
@@ -30,19 +33,19 @@ describe('Home', () => {
 
   it('when loading, expect loading indicator visible', () => {
     globalThis.fetch = vi.fn(() => new Promise(() => {})); // never resolves
-    render(<Home />);
+    render(withRouter(<Home />));
     expect(screen.getByText(/…\scómics|… cómics/)).toBeInTheDocument();
   });
 
   it('when API returns comics, expect count displayed', async () => {
     mockFetchOk(MOCK_COMICS);
-    render(<Home />);
+    render(withRouter(<Home />));
     await waitFor(() => expect(screen.getByText('3 cómics')).toBeInTheDocument());
   });
 
   it('when API returns comics, expect slider rendered with comic titles', async () => {
     mockFetchOk(MOCK_COMICS);
-    render(<Home />);
+    render(withRouter(<Home />));
     await waitFor(() => expect(screen.getByText('Spider-Man')).toBeInTheDocument());
     expect(screen.getByText('Batman')).toBeInTheDocument();
     expect(screen.getByText('X-Men')).toBeInTheDocument();
@@ -50,40 +53,40 @@ describe('Home', () => {
 
   it('when API fails, expect error label displayed', async () => {
     mockFetchError();
-    render(<Home />);
+    render(withRouter(<Home />));
     await waitFor(() => expect(screen.getByText('— cómics')).toBeInTheDocument());
   });
 
   it('when API returns empty array, expect slider not rendered', async () => {
     mockFetchOk([]);
-    render(<Home />);
+    render(withRouter(<Home />));
     await waitFor(() => expect(screen.getByText('0 cómics')).toBeInTheDocument());
     expect(screen.queryByRole('heading', { name: 'Catálogo' })).not.toBeInTheDocument();
   });
 
   it('when rendered, expect one fetch call made', async () => {
     mockFetchOk(MOCK_COMICS);
-    render(<Home />);
+    render(withRouter(<Home />));
     await waitFor(() => screen.getByText('3 cómics'));
     expect(fetch).toHaveBeenCalledTimes(1);
   });
 
   it('when rendered, expect nav wordmark visible', () => {
     globalThis.fetch = vi.fn(() => new Promise(() => {}));
-    render(<Home />);
+    render(withRouter(<Home />));
     expect(screen.getByText('comics')).toBeInTheDocument();
   });
 
   it('when mode is mock, expect MockBanner visible', async () => {
     mockFetchOk(MOCK_COMICS, true);
-    render(<Home />);
+    render(withRouter(<Home />));
     await waitFor(() => expect(screen.getByRole('status')).toBeInTheDocument());
     expect(screen.getByText(/Modo demo/)).toBeInTheDocument();
   });
 
   it('when mode is default, expect MockBanner not rendered', async () => {
     mockFetchOk(MOCK_COMICS, false);
-    render(<Home />);
+    render(withRouter(<Home />));
     await waitFor(() => screen.getByText('3 cómics'));
     expect(screen.queryByRole('status')).not.toBeInTheDocument();
   });

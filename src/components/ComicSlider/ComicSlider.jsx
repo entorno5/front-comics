@@ -94,6 +94,7 @@ function ComicSlider({ comics }) {
               publisher={comic.publisher}
               price={comic.price}
               description={comic.description}
+              publishedDate={comic.publishedDate}
             />
           ))}
         </div>
