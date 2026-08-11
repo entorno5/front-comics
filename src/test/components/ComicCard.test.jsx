@@ -1,8 +1,10 @@
 import { describe, it, expect } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { render as rtlRender, screen } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
 import ComicCard from '../../components/ComicCard/ComicCard';
 
 const DEFAULT_PROPS = {
+  id: 'comic-1',
   title: 'The Amazing Spider-Man',
   number: 1,
   publisher: 'Marvel',
@@ -10,7 +12,19 @@ const DEFAULT_PROPS = {
   description: 'Peter Parker swings into action.',
 };
 
+function render(ui) {
+  return rtlRender(<MemoryRouter>{ui}</MemoryRouter>);
+}
+
 describe('ComicCard', () => {
+  it('when rendered, expect title links to comic detail', () => {
+    render(<ComicCard {...DEFAULT_PROPS} />);
+    expect(screen.getByRole('link', { name: 'The Amazing Spider-Man' })).toHaveAttribute(
+      'href',
+      '/comics/comic-1'
+    );
+  });
+
   it('when rendered with all props, expect title visible', () => {
     render(<ComicCard {...DEFAULT_PROPS} />);
     expect(screen.getByText('The Amazing Spider-Man')).toBeInTheDocument();

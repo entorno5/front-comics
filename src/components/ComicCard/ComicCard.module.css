@@ -41,6 +41,18 @@
   padding-right: 2rem;
 }
 
+.titleLink {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* Stretched link: extiende el área clickable del enlace a toda la card */
+.titleLink::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
 .publisher {
   font-size: 0.78rem;
   font-weight: 600;
@@ -73,4 +85,77 @@
   font-weight: 500;
   color: var(--muted);
   margin-top: 0.1rem;
+}
+
+.myComicRow {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.25rem;
+  position: relative;
+  z-index: 1;
+}
+
+.units {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.removeBtn {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--red);
+  background: none;
+  border: 1px solid var(--red);
+  border-radius: 20px;
+  padding: 0.15rem 0.5rem;
+  cursor: pointer;
+  font-family: inherit;
+  transition: background 0.15s, color 0.15s;
+}
+
+.removeBtn:hover {
+  background: var(--red);
+  color: #fff;
+}
+
+.addBtn {
+  position: relative;
+  z-index: 1;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #fff;
+  background: var(--red);
+  border: none;
+  border-radius: 20px;
+  padding: 0.2rem 0.65rem;
+  cursor: pointer;
+  font-family: inherit;
+  margin-top: 0.25rem;
+  transition: filter 0.15s;
+}
+
+.addBtn:hover {
+  filter: brightness(1.1);
+}
+
+.inCollectionBtn {
+  position: relative;
+  z-index: 1;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #fff;
+  background: #16a34a;
+  border: none;
+  border-radius: 20px;
+  padding: 0.2rem 0.65rem;
+  cursor: pointer;
+  font-family: inherit;
+  margin-top: 0.25rem;
+  transition: filter 0.15s;
+}
+
+.inCollectionBtn:hover {
+  filter: brightness(1.1);
 }

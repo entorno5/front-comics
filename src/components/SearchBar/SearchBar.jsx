@@ -26,7 +26,7 @@ function SearchBar() {
   function handleSubmit(e) {
     e.preventDefault();
     const q = value.trim();
-    navigate(q ? `/catalog?q=${encodeURIComponent(q)}` : '/catalog');
+    navigate(q ? `/published/comics?q=${encodeURIComponent(q)}` : '/published/comics');
     setOpen(false);
   }
 

@@ -1,86 +1,69 @@
-import { useState } from 'react';
-import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { useDarkMode } from '../hooks/useDarkMode';
-import { useAuth } from '../context/AuthContext';
+import { useState, useEffect } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
 import { useCatalog } from '../hooks/useCatalog';
 import { searchParamsToFilters } from '../types/ComicFilters';
-import SearchBar from '../components/SearchBar/SearchBar';
+import { getComicsPage } from '../services/comicService';
+import { getMyComicsPage, addMyComic, deleteMyComic, getMyComicIds } from '../services/myComicService';
+import PageNav from '../components/PageNav/PageNav';
 import ComicCard from '../components/ComicCard/ComicCard';
 import styles from './Catalog.module.css';
 
-function Catalog() {
-  const [dark, setDark] = useDarkMode();
-  const [menuOpen, setMenuOpen] = useState(false);
+function Catalog({ published = false }) {
   const [searchParams] = useSearchParams();
   const filters = searchParamsToFilters(searchParams);
-  const { comics, totalElements, loading, error, hasMore, sentinelRef, retry } = useCatalog(filters);
-  const { user, logout } = useAuth();
-  const navigate = useNavigate();
 
-  function handleLogout() {
-    logout();
-    navigate('/login', { replace: true });
+  const fetchFn = published ? getComicsPage : getMyComicsPage;
+  const { comics, totalElements, loading, error, hasMore, sentinelRef, retry, removeItem } = useCatalog(filters, fetchFn);
+
+  // En modo publicados: Set de IDs de comics que el usuario ya tiene
+  const [myComicIds, setMyComicIds] = useState(new Set());
+
+  useEffect(() => {
+    if (!published) return;
+    getMyComicIds().then(setMyComicIds).catch(() => {});
+  }, [published]);
+
+  async function handleAdd(comicId) {
+    try {
+      await addMyComic(comicId);
+      setMyComicIds((prev) => new Set([...prev, comicId]));
+    } catch {
+      // error silencioso — el usuario puede reintentar desde el detalle
+    }
+  }
+
+  async function handleRemove(comicId) {
+    try {
+      await deleteMyComic(comicId);
+      if (published) {
+        setMyComicIds((prev) => {
+          const next = new Set(prev);
+          next.delete(comicId);
+          return next;
+        });
+      } else {
+        removeItem(comicId);
+      }
+    } catch {
+      // error silencioso
+    }
   }
 
   return (
     <div className={styles.page}>
-      {/* ── NAV ── */}
-      <header className={styles.nav}>
-        <Link to="/" className={styles.navWordmark}>
-          <span className={styles.navV}>v</span>Comics
-          <span className={styles.navDb}>DB</span>
-        </Link>
-        <nav className={styles.navLinks}>
-          <Link to="/" className={styles.navLink}>Inicio</Link>
-          <Link to="/catalog" className={`${styles.navLink} ${styles.navLinkActive}`}>Catálogo</Link>
-          <Link to="/collections" className={styles.navLink}>Colecciones</Link>
-        </nav>
-        <div className={styles.navControls}>
-          <SearchBar />
-          <button
-            className={styles.themeToggle}
-            onClick={() => setDark((d) => !d)}
-            aria-label={dark ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'}
-          >
-            {dark ? '☀' : '☾'}
-          </button>
-          <div className={styles.userChip}>
-            <span className={styles.userNick}>{user?.nickname}</span>
-            <button className={styles.logoutBtn} onClick={handleLogout} aria-label="Cerrar sesión">
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
-                <polyline points="16 17 21 12 16 7"/>
-                <line x1="21" y1="12" x2="9" y2="12"/>
-              </svg>
-              Salir
-            </button>
-          </div>
-          <button
-            className={styles.hamburger}
-            onClick={() => setMenuOpen((o) => !o)}
-            aria-label={menuOpen ? 'Cerrar menú' : 'Abrir menú'}
-            aria-expanded={menuOpen}
-          >
-            {menuOpen ? '✕' : '☰'}
-          </button>
-        </div>
-        {menuOpen && (
-          <nav className={styles.mobileMenu} onClick={() => setMenuOpen(false)}>
-            <Link to="/" className={styles.mobileLink}>Inicio</Link>
-            <Link to="/catalog" className={`${styles.mobileLink} ${styles.mobileLinkActive}`}>Catálogo</Link>
-            <Link to="/collections" className={styles.mobileLink}>Colecciones</Link>
-          </nav>
-        )}
-      </header>
+      <PageNav active={published ? 'published-comics' : 'catalog'} />
 
       {/* ── HEADER ── */}
       <section className={styles.hero}>
         <h1 className={styles.title}>
-          {filters.q ? `Resultados para "${filters.q}"` : 'Catálogo de cómics'}
+          {filters.q
+            ? `Resultados para "${filters.q}"`
+            : published ? 'Cómics publicados' : 'Mis cómics'}
         </h1>
         {totalElements !== null && (
           <p className={styles.subtitle}>
-            <span className={styles.count}>{totalElements}</span> cómics disponibles
+            <span className={styles.count}>{totalElements}</span>{' '}
+            {published ? 'cómics publicados' : 'cómics en tu colección'}
           </p>
         )}
       </section>
@@ -92,21 +75,27 @@ function Catalog() {
             {comics.map((comic) => (
               <ComicCard
                 key={comic.id}
+                id={comic.id}
                 title={comic.title}
                 number={comic.number}
                 publisher={comic.publisher}
                 price={comic.price}
                 description={comic.description}
                 publishedDate={comic.publishedDate}
+                units={published ? undefined : comic.units}
+                inMyCollection={published ? myComicIds.has(comic.id) : undefined}
+                onAdd={published ? () => handleAdd(comic.id) : undefined}
+                onRemove={published
+                  ? () => handleRemove(comic.id)
+                  : () => handleRemove(comic.id)}
+                published={published}
               />
             ))}
           </div>
         )}
 
-        {/* Centinela — disparador del scroll infinito */}
         <div ref={sentinelRef} className={styles.sentinel} aria-hidden="true" />
 
-        {/* Spinner */}
         {loading && (
           <div className={styles.spinner} role="status" aria-label="Cargando cómics">
             <span className={styles.spinnerDot} />
@@ -115,7 +104,6 @@ function Catalog() {
           </div>
         )}
 
-        {/* Error */}
         {error && !loading && (
           <div className={styles.error} role="alert">
             <p>No se pudo cargar la página. {error}</p>
@@ -123,16 +111,29 @@ function Catalog() {
           </div>
         )}
 
-        {/* Sin resultados para el filtro activo */}
         {comics.length === 0 && !loading && !error && filters.q && (
           <p className={styles.endMessage}>
             No se encontraron cómics para &ldquo;{filters.q}&rdquo;
           </p>
         )}
 
-        {/* Fin del catálogo */}
+        {comics.length === 0 && !loading && !error && !filters.q && (
+          published ? (
+            <p className={styles.endMessage}>No hay cómics publicados aún.</p>
+          ) : (
+            <p className={styles.endMessage}>
+              Aún no tienes cómics. Márcalos desde{' '}
+              <Link to="/published/comics" className={styles.inlineLink}>Cómics publicados</Link>.
+            </p>
+          )
+        )}
+
         {!hasMore && !loading && !error && comics.length > 0 && (
-          <p className={styles.endMessage}>Has llegado al final del catálogo 🎉</p>
+          <p className={styles.endMessage}>
+            {published
+              ? 'Has llegado al final del catálogo 🎉'
+              : 'Has llegado al final de tus cómics 🎉'}
+          </p>
         )}
       </main>
     </div>

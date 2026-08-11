@@ -1,7 +1,12 @@
 import { describe, it, expect } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { render as rtlRender, screen } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
 import userEvent from '@testing-library/user-event';
 import ComicSlider from '../../components/ComicSlider/ComicSlider';
+
+function render(ui) {
+  return rtlRender(<MemoryRouter>{ui}</MemoryRouter>);
+}
 
 const makeComics = (n) =>
   Array.from({ length: n }, (_, i) => ({
@@ -21,9 +26,9 @@ describe('ComicSlider', () => {
     expect(screen.getByText('Comic 3')).toBeInTheDocument();
   });
 
-  it('when rendered, expect "Catálogo" heading visible', () => {
+  it('when rendered, expect "Mis cómics" heading visible', () => {
     render(<ComicSlider comics={makeComics(2)} />);
-    expect(screen.getByRole('heading', { name: 'Catálogo' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Mis cómics' })).toBeInTheDocument();
   });
 
   it('when rendered, expect prev and next buttons present', () => {

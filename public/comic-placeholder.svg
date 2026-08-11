@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="300" height="450" viewBox="0 0 300 450">
+  <rect width="300" height="450" rx="8" fill="#e5e7eb"/>
+  <rect x="12" y="12" width="276" height="426" rx="4" fill="none" stroke="#9ca3af" stroke-width="2" stroke-dasharray="8 6"/>
+  <g fill="#9ca3af">
+    <path d="M150 170 l18 36 40 6 -29 28 7 40 -36 -19 -36 19 7 -40 -29 -28 40 -6 z"/>
+  </g>
+  <text x="150" y="300" text-anchor="middle" font-family="Inter, Segoe UI, sans-serif" font-size="18" font-weight="700" fill="#6b7280">Sin portada</text>
+  <text x="150" y="324" text-anchor="middle" font-family="Inter, Segoe UI, sans-serif" font-size="12" fill="#9ca3af">vComicsDB</text>
+</svg>

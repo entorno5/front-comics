@@ -11,7 +11,7 @@ export async function login(nickname, password) {
   if (!res.ok) throw new Error('Credenciales incorrectas');
   const data = await res.json();
   localStorage.setItem(TOKEN_KEY, data.token);
-  localStorage.setItem(USER_KEY, JSON.stringify({ nickname: data.nickname, name: data.name }));
+  localStorage.setItem(USER_KEY, JSON.stringify({ nickname: data.nickname, name: data.name, roles: data.roles ?? [] }));
   return data;
 }
 

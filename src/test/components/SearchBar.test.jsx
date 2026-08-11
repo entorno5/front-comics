@@ -53,27 +53,27 @@ describe('SearchBar', () => {
     expect(screen.queryByRole('searchbox')).not.toBeInTheDocument();
   });
 
-  it('when submitted with term, expect navigate to /catalog with q param', () => {
+  it('when submitted with term, expect navigate to /published/comics with q param', () => {
     renderSearchBar();
     fireEvent.click(screen.getByRole('button', { name: /buscar cómics/i }));
     fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'Spider' } });
     fireEvent.submit(screen.getByRole('search'));
-    expect(mockNavigate).toHaveBeenCalledWith('/catalog?q=Spider');
+    expect(mockNavigate).toHaveBeenCalledWith('/published/comics?q=Spider');
   });
 
-  it('when submitted with spaces only, expect navigate to /catalog without q', () => {
+  it('when submitted with spaces only, expect navigate to /published/comics without q', () => {
     renderSearchBar();
     fireEvent.click(screen.getByRole('button', { name: /buscar cómics/i }));
     fireEvent.change(screen.getByRole('searchbox'), { target: { value: '   ' } });
     fireEvent.submit(screen.getByRole('search'));
-    expect(mockNavigate).toHaveBeenCalledWith('/catalog');
+    expect(mockNavigate).toHaveBeenCalledWith('/published/comics');
   });
 
-  it('when submitted empty, expect navigate to /catalog without q param', () => {
+  it('when submitted empty, expect navigate to /published/comics without q param', () => {
     renderSearchBar();
     fireEvent.click(screen.getByRole('button', { name: /buscar cómics/i }));
     fireEvent.submit(screen.getByRole('search'));
-    expect(mockNavigate).toHaveBeenCalledWith('/catalog');
+    expect(mockNavigate).toHaveBeenCalledWith('/published/comics');
   });
 
   it('when URL has q param, expect input pre-filled after opening', () => {

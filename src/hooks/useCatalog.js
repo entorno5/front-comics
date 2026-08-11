@@ -4,7 +4,7 @@ import { DEFAULT_FILTERS } from '../types/ComicFilters';
 
 const PAGE_SIZE = 20;
 
-export function useCatalog(filters = DEFAULT_FILTERS) {
+export function useCatalog(filters = DEFAULT_FILTERS, fetchFn = getComicsPage) {
   const [comics, setComics] = useState([]);
   const [page, setPage] = useState(0);
   const [totalPages, setTotalPages] = useState(null);
@@ -16,13 +16,13 @@ export function useCatalog(filters = DEFAULT_FILTERS) {
   const pageRef = useRef(0);
   const totalPagesRef = useRef(null);
   const filtersRef = useRef(filters);
+  const fetchFnRef = useRef(fetchFn);
   const versionRef = useRef(0);
 
-  // Mantiene filtersRef actualizado sin disparar efectos
   filtersRef.current = filters;
+  fetchFnRef.current = fetchFn;
 
-  // Clave estable para detectar cambios de filtros
-  const filtersKey = JSON.stringify(filters);
+  const filtersKey = JSON.stringify(filters) + fetchFn.name;
 
   const loadPage = useCallback(async (pageToLoad) => {
     if (loadingRef.current) return;
@@ -31,8 +31,8 @@ export function useCatalog(filters = DEFAULT_FILTERS) {
     setError(null);
     const capturedVersion = versionRef.current;
     try {
-      const data = await getComicsPage(pageToLoad, PAGE_SIZE, filtersRef.current);
-      if (capturedVersion !== versionRef.current) return; // resultado obsoleto
+      const data = await fetchFnRef.current(pageToLoad, PAGE_SIZE, filtersRef.current);
+      if (capturedVersion !== versionRef.current) return;
       setComics((prev) => pageToLoad === 0 ? data.content : [...prev, ...data.content]);
       setTotalPages(data.totalPages);
       setTotalElements(data.totalElements);
@@ -48,7 +48,6 @@ export function useCatalog(filters = DEFAULT_FILTERS) {
     }
   }, []);
 
-  // Cuando los filtros cambian: nueva versión, reset de estado y carga desde página 0
   useEffect(() => {
     versionRef.current += 1;
     setComics([]);
@@ -63,7 +62,6 @@ export function useCatalog(filters = DEFAULT_FILTERS) {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [filtersKey]);
 
-  // IntersectionObserver sobre el elemento centinela
   useEffect(() => {
     const sentinel = sentinelRef.current;
     if (!sentinel) return;
@@ -73,7 +71,7 @@ export function useCatalog(filters = DEFAULT_FILTERS) {
         const entry = entries[0];
         if (!entry.isIntersecting) return;
         if (loadingRef.current) return;
-        if (totalPagesRef.current === null) return; // carga inicial aún no terminó
+        if (totalPagesRef.current === null) return;
         if (pageRef.current >= totalPagesRef.current) return;
         loadPage(pageRef.current);
       },
@@ -84,8 +82,6 @@ export function useCatalog(filters = DEFAULT_FILTERS) {
     return () => observer.disconnect();
   }, [loadPage]);
 
-  // Comprobación manual del viewport tras cada carga
-  // (el observer no re-dispara si el sentinel ya estaba en pantalla)
   useEffect(() => {
     if (loadingRef.current) return;
     if (totalPagesRef.current === null) return;
@@ -103,7 +99,12 @@ export function useCatalog(filters = DEFAULT_FILTERS) {
     loadPage(pageRef.current);
   }, [loadPage]);
 
+  const removeItem = useCallback((id) => {
+    setComics((prev) => prev.filter((c) => c.id !== id));
+    setTotalElements((prev) => (prev !== null ? prev - 1 : null));
+  }, []);
+
   const hasMore = totalPages === null || page < totalPages;
 
-  return { comics, totalElements, loading, error, hasMore, sentinelRef, retry };
+  return { comics, totalElements, loading, error, hasMore, sentinelRef, retry, removeItem };
 }

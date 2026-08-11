@@ -52,7 +52,7 @@ function ComicSlider({ comics }) {
   return (
     <section className={styles.section}>
       <div className={styles.header}>
-        <h2 className={styles.heading}>Catálogo</h2>
+        <h2 className={styles.heading}>Mis cómics</h2>
         <div className={styles.controls}>
           <button
             className={styles.arrow}
@@ -89,6 +89,7 @@ function ComicSlider({ comics }) {
           {comics.map((comic) => (
             <ComicCard
               key={comic.id}
+              id={comic.id}
               title={comic.title}
               number={comic.number}
               publisher={comic.publisher}

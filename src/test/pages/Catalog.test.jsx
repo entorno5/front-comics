@@ -83,7 +83,7 @@ describe('Catalog', () => {
 
     render(withRouter(<Catalog />));
 
-    expect(screen.getByText(/final del catálogo/i)).toBeInTheDocument();
+    expect(screen.getByText(/final de tus cómics/i)).toBeInTheDocument();
     expect(screen.queryByRole('status')).not.toBeInTheDocument();
   });
 
@@ -96,7 +96,8 @@ describe('Catalog', () => {
   it('when URL has q param, expect useCatalog called with matching filter', () => {
     render(withRouter(<Catalog />, '/catalog?q=batman'));
     expect(catalogHook.useCatalog).toHaveBeenCalledWith(
-      expect.objectContaining({ q: 'batman' })
+      expect.objectContaining({ q: 'batman' }),
+      expect.any(Function)
     );
   });
 

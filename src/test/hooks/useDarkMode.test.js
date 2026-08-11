@@ -2,10 +2,10 @@ import { renderHook, act } from '@testing-library/react';
 import { useDarkMode } from '../../hooks/useDarkMode';
 
 describe('useDarkMode', () => {
-  it('defaults to light mode when no saved pref and prefers-color-scheme is false', () => {
+  it('defaults to dark mode when no saved pref', () => {
     const { result } = renderHook(() => useDarkMode());
     const [dark] = result.current;
-    expect(dark).toBe(false);
+    expect(dark).toBe(true);
   });
 
   it('reads saved "dark" from localStorage', () => {

@@ -29,7 +29,8 @@ describe('comicService — getComicsPage', () => {
     expect(result.totalPages).toBe(3);
     expect(result.mock).toBe(true);
     expect(globalThis.fetch).toHaveBeenCalledWith(
-      'http://localhost:8080/api/v1/comics?page=0&size=20'
+      'http://localhost:8080/api/v1/comics?page=0&size=20',
+      expect.any(Object)
     );
   });
 
@@ -43,7 +44,8 @@ describe('comicService — getComicsPage', () => {
     await getComicsPage(2, 20);
 
     expect(globalThis.fetch).toHaveBeenCalledWith(
-      'http://localhost:8080/api/v1/comics?page=2&size=20'
+      'http://localhost:8080/api/v1/comics?page=2&size=20',
+      expect.any(Object)
     );
   });
 
@@ -56,7 +58,8 @@ describe('comicService — getComicsPage', () => {
     await getComicsPage(0, 20, { q: 'spider' });
 
     expect(globalThis.fetch).toHaveBeenCalledWith(
-      'http://localhost:8080/api/v1/comics?page=0&size=20&q=spider'
+      'http://localhost:8080/api/v1/comics?page=0&size=20&q=spider',
+      expect.any(Object)
     );
   });
 
@@ -69,7 +72,8 @@ describe('comicService — getComicsPage', () => {
     await getComicsPage(0, 20, { q: '' });
 
     expect(globalThis.fetch).toHaveBeenCalledWith(
-      'http://localhost:8080/api/v1/comics?page=0&size=20'
+      'http://localhost:8080/api/v1/comics?page=0&size=20',
+      expect.any(Object)
     );
   });
 
@@ -92,7 +96,8 @@ describe('comicService — getComicsPage', () => {
     await getComicsPage();
 
     expect(globalThis.fetch).toHaveBeenCalledWith(
-      'http://localhost:8080/api/v1/comics?page=0&size=20'
+      'http://localhost:8080/api/v1/comics?page=0&size=20',
+      expect.any(Object)
     );
   });
 });

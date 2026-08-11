@@ -84,7 +84,10 @@ describe('comicService', () => {
 
       await getComics();
 
-      expect(fetch).toHaveBeenCalledWith('http://localhost:8080/api/v1/comics');
+      expect(fetch).toHaveBeenCalledWith(
+        'http://localhost:8080/api/v1/comics?page=0&size=8',
+        expect.any(Object)
+      );
     });
   });
 });
