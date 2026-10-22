@@ -98,7 +98,7 @@ describe('Home', () => {
     expect(fetch).toHaveBeenCalledTimes(3);
     expect(fetch.mock.calls.some(([url]) => url.includes('/my/comics'))).toBe(true);
     expect(fetch.mock.calls.some(([url]) => url.includes('/my/collections'))).toBe(true);
-    expect(fetch.mock.calls.some(([url]) => url.includes('/users'))).toBe(true);
+    expect(fetch.mock.calls.some(([url]) => url.includes('/api/v1/users/count'))).toBe(true);
   });
 
   it('when rendered, expect nav wordmark visible', () => {
