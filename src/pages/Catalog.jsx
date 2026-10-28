@@ -6,6 +6,7 @@ import { getComicsPage } from '../services/comicService';
 import { getMyComicsPage, addMyComic, deleteMyComic, getMyComicIds } from '../services/myComicService';
 import PageNav from '../components/PageNav/PageNav';
 import ComicCard from '../components/ComicCard/ComicCard';
+import CollectionTransfer from '../components/CollectionTransfer/CollectionTransfer';
 import styles from './Catalog.module.css';
 
 function Catalog({ published = false }) {
@@ -13,7 +14,9 @@ function Catalog({ published = false }) {
   const filters = searchParamsToFilters(searchParams);
 
   const fetchFn = published ? getComicsPage : getMyComicsPage;
-  const { comics, totalElements, loading, error, hasMore, sentinelRef, retry, removeItem } = useCatalog(filters, fetchFn);
+  const {
+    comics, totalElements, loading, error, hasMore, sentinelRef, retry, refresh, removeItem,
+  } = useCatalog(filters, fetchFn);
 
   // En modo publicados: Set de IDs de comics que el usuario ya tiene
   const [myComicIds, setMyComicIds] = useState(new Set());
@@ -55,17 +58,20 @@ function Catalog({ published = false }) {
 
       {/* ── HEADER ── */}
       <section className={styles.hero}>
-        <h1 className={styles.title}>
-          {filters.q
-            ? `Resultados para "${filters.q}"`
-            : published ? 'Cómics publicados' : 'Mis cómics'}
-        </h1>
-        {totalElements !== null && (
-          <p className={styles.subtitle}>
-            <span className={styles.count}>{totalElements}</span>{' '}
-            {published ? 'cómics publicados' : 'cómics en tu colección'}
-          </p>
-        )}
+        <div>
+          <h1 className={styles.title}>
+            {filters.q
+              ? `Resultados para "${filters.q}"`
+              : published ? 'Cómics publicados' : 'Mis cómics'}
+          </h1>
+          {totalElements !== null && (
+            <p className={styles.subtitle}>
+              <span className={styles.count}>{totalElements}</span>{' '}
+              {published ? 'cómics publicados' : 'cómics en tu colección'}
+            </p>
+          )}
+        </div>
+        {!published && <CollectionTransfer onImported={() => (refresh ?? retry)()} />}
       </section>
 
       {/* ── GRID ── */}

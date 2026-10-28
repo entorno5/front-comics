@@ -9,6 +9,11 @@
 
 /* ── HERO ── */
 .hero {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1.25rem;
   padding: 3rem 2.5rem 2rem;
   border-bottom: 1px solid var(--border);
   background: var(--surface);

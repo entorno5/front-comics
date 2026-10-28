@@ -6,6 +6,14 @@ import { comicImage } from '../utils/comicImage';
 import PageNav from '../components/PageNav/PageNav';
 import styles from './ComicDetail.module.css';
 
+const EMPTY_TRACKING = {
+  readingStatus: 'PENDING',
+  readDate: '',
+  format: '',
+  condition: '',
+  notes: '',
+};
+
 function ComicDetail({ published = false }) {
   const { id } = useParams();
   const navigate = useNavigate();
@@ -17,6 +25,10 @@ function ComicDetail({ published = false }) {
   const [units, setUnits] = useState(1);
   const [editingUnits, setEditingUnits] = useState(false);
   const [unitsInput, setUnitsInput] = useState('1');
+  const [trackingDraft, setTrackingDraft] = useState(EMPTY_TRACKING);
+  const [trackingError, setTrackingError] = useState(null);
+  const [trackingSaved, setTrackingSaved] = useState(false);
+  const [savingTracking, setSavingTracking] = useState(false);
 
   useEffect(() => {
     setLoading(true);
@@ -27,8 +39,17 @@ function ComicDetail({ published = false }) {
         if (myComic) {
           setInMyCollection(true);
           setUnits(myComic.units ?? 1);
+          const savedTracking = {
+            readingStatus: myComic.readingStatus ?? 'PENDING',
+            readDate: myComic.readDate ?? '',
+            format: myComic.format ?? '',
+            condition: myComic.condition ?? '',
+            notes: myComic.notes ?? '',
+          };
+          setTrackingDraft(savedTracking);
         } else {
           setInMyCollection(false);
+          setTrackingDraft(EMPTY_TRACKING);
         }
       })
       .catch((err) => setError(err.message))
@@ -37,9 +58,16 @@ function ComicDetail({ published = false }) {
 
   async function handleAdd() {
     try {
-      await addMyComic(id);
+      const addedComic = await addMyComic(id);
       setInMyCollection(true);
       setUnits(1);
+      setTrackingDraft({
+        readingStatus: addedComic?.readingStatus ?? 'PENDING',
+        readDate: addedComic?.readDate ?? '',
+        format: addedComic?.format ?? '',
+        condition: addedComic?.condition ?? '',
+        notes: addedComic?.notes ?? '',
+      });
     } catch (err) {
       setError(err.message);
     }
@@ -58,11 +86,38 @@ function ComicDetail({ published = false }) {
     const n = parseInt(unitsInput, 10);
     if (!n || n < 1) return;
     try {
-      await updateMyComic(id, n);
+      await updateMyComic(id, { units: n });
       setUnits(n);
       setEditingUnits(false);
     } catch (err) {
       setError(err.message);
+    }
+  }
+
+  async function handleSaveTracking(event) {
+    event.preventDefault();
+    setTrackingError(null);
+    setTrackingSaved(false);
+    setSavingTracking(true);
+    try {
+      const saved = await updateMyComic(id, {
+        units,
+        ...trackingDraft,
+        readDate: trackingDraft.readingStatus === 'READ' ? trackingDraft.readDate || null : null,
+      });
+      const savedTracking = {
+        readingStatus: saved?.readingStatus ?? trackingDraft.readingStatus,
+        readDate: saved?.readDate ?? (trackingDraft.readingStatus === 'READ' ? trackingDraft.readDate : ''),
+        format: saved?.format ?? trackingDraft.format,
+        condition: saved?.condition ?? trackingDraft.condition,
+        notes: saved?.notes ?? trackingDraft.notes,
+      };
+      setTrackingDraft(savedTracking);
+      setTrackingSaved(true);
+    } catch (err) {
+      setTrackingError(err.message);
+    } finally {
+      setSavingTracking(false);
     }
   }
 
@@ -143,6 +198,65 @@ function ComicDetail({ published = false }) {
                     <button type="button" className={styles.removeBtn} onClick={handleRemove}>
                       Quitar de mi colección
                     </button>
+                    <form className={styles.trackingForm} onSubmit={handleSaveTracking}>
+                      <h2 className={styles.trackingTitle}>Seguimiento del ejemplar</h2>
+                      <label className={styles.trackingField}>
+                        Estado de lectura
+                        <select
+                          value={trackingDraft.readingStatus}
+                          onChange={(e) => setTrackingDraft({ ...trackingDraft, readingStatus: e.target.value })}
+                        >
+                          <option value="PENDING">Pendiente</option>
+                          <option value="READ">Leído</option>
+                        </select>
+                      </label>
+                      <label className={styles.trackingField}>
+                        Fecha de lectura
+                        <input
+                          type="date"
+                          value={trackingDraft.readDate}
+                          disabled={trackingDraft.readingStatus !== 'READ'}
+                          onChange={(e) => setTrackingDraft({ ...trackingDraft, readDate: e.target.value })}
+                        />
+                      </label>
+                      <label className={styles.trackingField}>
+                        Formato
+                        <input
+                          type="text"
+                          maxLength="50"
+                          value={trackingDraft.format}
+                          placeholder="Por ejemplo, grapa o digital"
+                          onChange={(e) => setTrackingDraft({ ...trackingDraft, format: e.target.value })}
+                        />
+                      </label>
+                      <label className={styles.trackingField}>
+                        Estado de conservación
+                        <select
+                          value={trackingDraft.condition}
+                          onChange={(e) => setTrackingDraft({ ...trackingDraft, condition: e.target.value })}
+                        >
+                          <option value="">Sin especificar</option>
+                          <option value="EXCELLENT">Excelente</option>
+                          <option value="GOOD">Bueno</option>
+                          <option value="FAIR">Regular</option>
+                          <option value="POOR">Deficiente</option>
+                        </select>
+                      </label>
+                      <label className={styles.trackingField}>
+                        Notas personales
+                        <textarea
+                          maxLength="1000"
+                          rows="3"
+                          value={trackingDraft.notes}
+                          onChange={(e) => setTrackingDraft({ ...trackingDraft, notes: e.target.value })}
+                        />
+                      </label>
+                      {trackingError && <p className={styles.trackingError} role="alert">{trackingError}</p>}
+                      {trackingSaved && <p className={styles.trackingSuccess} role="status">Seguimiento guardado.</p>}
+                      <button type="submit" className={styles.saveBtn} disabled={savingTracking}>
+                        {savingTracking ? 'Guardando…' : 'Guardar seguimiento'}
+                      </button>
+                    </form>
                   </>
                 ) : (
                   <button type="button" className={styles.addBtn} onClick={handleAdd}>

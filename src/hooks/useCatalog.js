@@ -43,8 +43,10 @@ export function useCatalog(filters = DEFAULT_FILTERS, fetchFn = getComicsPage) {
       if (capturedVersion !== versionRef.current) return;
       setError(err.message ?? 'Error desconocido');
     } finally {
-      loadingRef.current = false;
-      if (capturedVersion === versionRef.current) setLoading(false);
+      if (capturedVersion === versionRef.current) {
+        loadingRef.current = false;
+        setLoading(false);
+      }
     }
   }, []);
 
@@ -99,6 +101,19 @@ export function useCatalog(filters = DEFAULT_FILTERS, fetchFn = getComicsPage) {
     loadPage(pageRef.current);
   }, [loadPage]);
 
+  const refresh = useCallback(() => {
+    versionRef.current += 1;
+    loadingRef.current = false;
+    pageRef.current = 0;
+    totalPagesRef.current = null;
+    setComics([]);
+    setPage(0);
+    setTotalPages(null);
+    setTotalElements(null);
+    setError(null);
+    loadPage(0);
+  }, [loadPage]);
+
   const removeItem = useCallback((id) => {
     setComics((prev) => prev.filter((c) => c.id !== id));
     setTotalElements((prev) => (prev !== null ? prev - 1 : null));
@@ -106,5 +121,5 @@ export function useCatalog(filters = DEFAULT_FILTERS, fetchFn = getComicsPage) {
 
   const hasMore = totalPages === null || page < totalPages;
 
-  return { comics, totalElements, loading, error, hasMore, sentinelRef, retry, removeItem };
+  return { comics, totalElements, loading, error, hasMore, sentinelRef, retry, refresh, removeItem };
 }

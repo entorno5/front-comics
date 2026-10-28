@@ -2,6 +2,7 @@ import { useState } from 'react';
 import PageNav from '../components/PageNav/PageNav';
 import CollectionsPanel from '../components/admin/CollectionsPanel';
 import ComicsPanel from '../components/admin/ComicsPanel';
+import UserManagementPanel from '../components/admin/UserManagementPanel';
 import styles from './Admin.module.css';
 
 function Admin() {
@@ -13,7 +14,7 @@ function Admin() {
 
       <section className={styles.hero}>
         <h1 className={styles.title}>Gestión</h1>
-        <p className={styles.subtitle}>Mantenimiento del catálogo de colecciones y cómics</p>
+        <p className={styles.subtitle}>Mantenimiento del catálogo y gestión de usuarios</p>
       </section>
 
       <main className={styles.main}>
@@ -36,9 +37,20 @@ function Admin() {
           >
             Cómics
           </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={tab === 'users'}
+            className={`${styles.tab} ${tab === 'users' ? styles.tabActive : ''}`}
+            onClick={() => setTab('users')}
+          >
+            Usuarios
+          </button>
         </div>
 
-        {tab === 'collections' ? <CollectionsPanel /> : <ComicsPanel />}
+        {tab === 'collections' && <CollectionsPanel />}
+        {tab === 'comics' && <ComicsPanel />}
+        {tab === 'users' && <UserManagementPanel />}
       </main>
     </div>
   );

@@ -3,7 +3,7 @@ import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { MemoryRouter, Routes, Route } from 'react-router-dom';
 import ComicDetail from '../../pages/ComicDetail';
 import { getComic } from '../../services/comicService';
-import { addMyComic, deleteMyComic, getMyComic } from '../../services/myComicService';
+import { addMyComic, deleteMyComic, getMyComic, updateMyComic } from '../../services/myComicService';
 import { DEFAULT_COMIC_IMAGE } from '../../utils/comicImage';
 
 vi.mock('../../services/comicService', () => ({
@@ -110,6 +110,75 @@ describe('ComicDetail', () => {
     await waitFor(() =>
       expect(screen.getByRole('button', { name: /añadir a mi colección/i })).toBeInTheDocument()
     );
+  });
+
+  it('when a comic is in my collection, expect tracking details to be editable and saved', async () => {
+    getComic.mockResolvedValue(COMIC);
+    getMyComic.mockResolvedValue({
+      units: 2,
+      readingStatus: 'PENDING',
+      readDate: null,
+      format: 'Tapa blanda',
+      condition: 'GOOD',
+      notes: 'Primera edición',
+    });
+    updateMyComic.mockResolvedValue({
+      readingStatus: 'READ',
+      readDate: '2024-06-15',
+      format: 'Tapa dura',
+      condition: 'EXCELLENT',
+      notes: 'Leído en vacaciones',
+    });
+    renderPage();
+
+    fireEvent.change(await screen.findByLabelText('Estado de lectura'), { target: { value: 'READ' } });
+    fireEvent.change(screen.getByLabelText('Fecha de lectura'), { target: { value: '2024-06-15' } });
+    fireEvent.change(screen.getByLabelText('Formato'), { target: { value: 'Tapa dura' } });
+    fireEvent.change(screen.getByLabelText('Estado de conservación'), { target: { value: 'EXCELLENT' } });
+    fireEvent.change(screen.getByLabelText('Notas personales'), { target: { value: 'Leído en vacaciones' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Guardar seguimiento' }));
+
+    await waitFor(() => expect(updateMyComic).toHaveBeenCalledWith('comic-1', {
+      units: 2,
+      readingStatus: 'READ',
+      readDate: '2024-06-15',
+      format: 'Tapa dura',
+      condition: 'EXCELLENT',
+      notes: 'Leído en vacaciones',
+    }));
+    expect(await screen.findByRole('status')).toHaveTextContent('Seguimiento guardado');
+  });
+
+  it('when changing units, expect the update request to keep its partial payload', async () => {
+    getComic.mockResolvedValue(COMIC);
+    getMyComic.mockResolvedValue({ units: 2 });
+    updateMyComic.mockResolvedValue({});
+    renderPage();
+
+    fireEvent.click(await screen.findByRole('button', { name: '2 ud. — editar' }));
+    fireEvent.change(screen.getByRole('spinbutton'), { target: { value: '5' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Guardar', exact: true }));
+
+    await waitFor(() => expect(updateMyComic).toHaveBeenCalledWith('comic-1', { units: 5 }));
+  });
+
+  it('when marking a comic as pending, expect the reading date to be cleared', async () => {
+    getComic.mockResolvedValue(COMIC);
+    getMyComic.mockResolvedValue({
+      units: 1,
+      readingStatus: 'READ',
+      readDate: '2024-06-15',
+    });
+    updateMyComic.mockResolvedValue({});
+    renderPage();
+
+    fireEvent.change(await screen.findByLabelText('Estado de lectura'), { target: { value: 'PENDING' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Guardar seguimiento' }));
+
+    await waitFor(() => expect(updateMyComic).toHaveBeenCalledWith('comic-1', expect.objectContaining({
+      readingStatus: 'PENDING',
+      readDate: null,
+    })));
   });
 
   it('when loading fails, expect error message', async () => {

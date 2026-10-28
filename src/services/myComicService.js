@@ -13,7 +13,15 @@ function jsonHeaders() {
 }
 
 function normalize(uc) {
-  return { ...uc.comic, units: uc.units };
+  return {
+    ...uc.comic,
+    units: uc.units,
+    readingStatus: uc.readingStatus ?? 'PENDING',
+    readDate: uc.readDate ?? '',
+    format: uc.format ?? '',
+    condition: uc.condition ?? '',
+    notes: uc.notes ?? '',
+  };
 }
 
 export async function getMyComicsPage(page = 0, size = 20, filters = {}) {
@@ -69,11 +77,11 @@ export async function addMyComic(comicId, units = 1) {
   return response.json();
 }
 
-export async function updateMyComic(comicId, units) {
+export async function updateMyComic(comicId, details) {
   const response = await fetch(`${API_BASE_URL}/api/v1/my/comics/${comicId}`, {
     method: 'PATCH',
     headers: jsonHeaders(),
-    body: JSON.stringify({ units }),
+    body: JSON.stringify(details),
   });
   if (!response.ok) await throwApiError(response);
   return response.json();

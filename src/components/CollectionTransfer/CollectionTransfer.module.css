@@ -1,0 +1,200 @@
+.toolbar {
+  display: flex;
+  justify-content: flex-end;
+  margin-left: auto;
+}
+
+.dialog {
+  width: min(48rem, calc(100% - 2rem));
+  max-height: calc(100dvh - 2rem);
+  padding: 0;
+  box-sizing: border-box;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+}
+
+.dialog::backdrop {
+  background: rgba(0, 0, 0, 0.55);
+}
+
+.dialogHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.transfer {
+  padding: 1.1rem 1.25rem;
+  background: var(--surface);
+}
+
+.transferHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: start;
+  gap: 1.5rem;
+}
+
+.title {
+  margin: 0;
+  color: var(--text);
+  font-size: 1rem;
+  font-weight: 800;
+}
+
+.description,
+.help,
+.message,
+.result {
+  color: var(--muted);
+  font-size: 0.82rem;
+  line-height: 1.5;
+}
+
+.description {
+  max-width: 39rem;
+  margin: 0.35rem 0 0;
+}
+
+.exportActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.primaryButton,
+.secondaryButton {
+  min-height: 2.75rem;
+  border-radius: var(--radius-sm);
+  padding: 0.5rem 0.85rem;
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s, opacity 0.15s;
+}
+
+.primaryButton {
+  border: 1px solid var(--red);
+  background: var(--red);
+  color: #fff;
+}
+
+.primaryButton:hover:not(:disabled) {
+  background: var(--red-dark);
+  border-color: var(--red-dark);
+}
+
+.secondaryButton {
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text);
+}
+
+.secondaryButton:hover:not(:disabled) {
+  border-color: var(--red);
+  color: var(--red);
+}
+
+.primaryButton:focus-visible,
+.secondaryButton:focus-visible,
+.fileInput:focus-visible {
+  outline: 3px solid var(--red);
+  outline-offset: 2px;
+}
+
+.primaryButton:disabled,
+.secondaryButton:disabled {
+  cursor: wait;
+  opacity: 0.6;
+}
+
+.importArea {
+  display: grid;
+  gap: 0.4rem;
+  margin-top: 1rem;
+}
+
+.fileLabel {
+  color: var(--text);
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.fileInput {
+  max-width: 100%;
+  min-height: 2.75rem;
+  color: var(--text);
+  font: inherit;
+  font-size: 0.82rem;
+}
+
+.fileInput::file-selector-button {
+  min-height: 2.75rem;
+  margin-right: 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 0.4rem 0.75rem;
+  background: var(--bg);
+  color: var(--text);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.help {
+  margin: 0;
+}
+
+.help code {
+  color: var(--text);
+}
+
+.preview,
+.result {
+  margin-top: 0.75rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--border);
+}
+
+.preview p,
+.result p {
+  margin: 0 0 0.6rem;
+}
+
+.issueList {
+  margin: 0 0 0.75rem;
+  padding-left: 1.25rem;
+}
+
+.issueList li {
+  margin: 0.25rem 0;
+}
+
+.error,
+.success,
+.message {
+  margin: 0.75rem 0 0;
+}
+
+.error { color: var(--red); }
+.success { color: #15803d; }
+
+@media (max-width: 700px) {
+  .transferHeader {
+    flex-direction: column;
+  }
+
+  .exportActions {
+    width: 100%;
+  }
+
+  .exportActions button {
+    flex: 1 1 10rem;
+  }
+}

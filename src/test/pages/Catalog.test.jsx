@@ -121,4 +121,25 @@ describe('Catalog', () => {
 
     expect(screen.queryByText(/no se encontraron/i)).not.toBeInTheDocument();
   });
+
+  it('when viewing my comics, expect collection transfer button opens a modal', () => {
+    render(withRouter(<Catalog />));
+
+    const heading = screen.getByRole('heading', { name: 'Mis cómics' });
+    const trigger = screen.getByRole('button', { name: 'Importar y exportar' });
+    expect(heading.closest('section')).toContainElement(trigger);
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    fireEvent.click(trigger);
+
+    expect(screen.getByRole('dialog', { name: 'Importar y exportar' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Importar y exportar' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Descargar copia JSON' })).toBeInTheDocument();
+  });
+
+  it('when viewing published comics, expect personal collection transfer controls hidden', () => {
+    render(withRouter(<Catalog published />));
+
+    expect(screen.queryByRole('button', { name: 'Importar y exportar' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Importar y exportar' })).not.toBeInTheDocument();
+  });
 });

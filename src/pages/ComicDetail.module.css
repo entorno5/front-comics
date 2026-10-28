@@ -203,6 +203,79 @@
   font-family: inherit;
 }
 
+.trackingForm {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+  width: 100%;
+  margin-top: 0.5rem;
+  padding: 1rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+}
+
+.trackingTitle {
+  grid-column: 1 / -1;
+  margin: 0;
+  font-size: 1rem;
+}
+
+.trackingField {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.trackingField input,
+.trackingField select,
+.trackingField textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 0.45rem 0.55rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background-color: var(--bg);
+  color: var(--text);
+  font: inherit;
+}
+
+.trackingField select {
+  padding-right: 2.5rem;
+}
+
+.trackingField textarea {
+  resize: vertical;
+  font-weight: 400;
+}
+
+.trackingField input:disabled {
+  opacity: 0.6;
+}
+
+.trackingError,
+.trackingSuccess {
+  grid-column: 1 / -1;
+  margin: 0;
+  font-size: 0.82rem;
+}
+
+.trackingError { color: var(--red); }
+.trackingSuccess { color: #16a34a; }
+
+.trackingForm .saveBtn {
+  justify-self: start;
+  grid-column: 1 / -1;
+}
+
+.trackingForm .saveBtn:disabled {
+  opacity: 0.7;
+  cursor: wait;
+}
+
 .description {
   font-size: 0.95rem;
   line-height: 1.6;
@@ -281,4 +354,8 @@
   .detail { flex-direction: column; align-items: center; }
   .cover { width: 180px; }
   .title { font-size: 1.4rem; }
+}
+
+@media (max-width: 480px) {
+  .trackingForm { grid-template-columns: 1fr; }
 }
